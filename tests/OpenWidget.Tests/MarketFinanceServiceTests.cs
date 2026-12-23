@@ -22,6 +22,26 @@ public class MarketFinanceServiceTests
         """;
 
     [Fact]
+    public void DefaultFinanceSpecs_IncludesNanoPlaceholder()
+    {
+        var tempFile = Path.Combine(Path.GetTempPath(), $"finance_test_{Guid.NewGuid():N}.json");
+        try
+        {
+            var service = new MarketFinanceService(tempFile);
+            var specs = service.GetCurrentSpecs();
+
+            var xno = Assert.Single(specs.Crypto, item => item.Key == "xno");
+            Assert.Equal("IconNano", xno.IconKey);
+            Assert.Equal("$--", xno.ValueFormatted);
+            Assert.Equal(FinanceInstrumentCatalog.GroupCrypto, FinanceInstrumentCatalog.GetGroup("xno"));
+        }
+        finally
+        {
+            if (File.Exists(tempFile)) File.Delete(tempFile);
+        }
+    }
+
+    [Fact]
     public void DefaultFinanceSpecs_DoesNotFabricateFakePrices()
     {
         var tempFile = Path.Combine(Path.GetTempPath(), $"finance_test_{Guid.NewGuid():N}.json");
