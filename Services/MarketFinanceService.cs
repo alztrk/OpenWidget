@@ -73,7 +73,7 @@ public class MarketFinanceService
         }
         catch { }
 
-        // 2. Crypto from Binance (BTC & ETH)
+        // 2. Crypto from Binance (BTC, ETH and XNO)
         try
         {
             var btcJson = await HttpClient.GetStringAsync("https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT");
@@ -83,6 +83,17 @@ public class MarketFinanceService
             var ethItem = ParseBinanceTicker(ethJson, "eth", "IconEthereum", LocalizationService.Get("Ethereum"), exchangeRates);
 
             _cachedSpecs.Crypto = new List<FinanceItem> { btcItem, ethItem };
+        }
+        catch { }
+
+        // Nano (XNO) is fetched on its own so a failure here never drops BTC and ETH.
+        try
+        {
+            var xnoJson = await HttpClient.GetStringAsync("https://api.binance.com/api/v3/ticker/24hr?symbol=XNOUSDT");
+            var xnoItem = ParseBinanceTicker(xnoJson, "xno", "IconNano", LocalizationService.Get("Nano"), exchangeRates);
+
+            _cachedSpecs.Crypto.RemoveAll(item => string.Equals(item.Key, "xno", StringComparison.OrdinalIgnoreCase));
+            _cachedSpecs.Crypto.Add(xnoItem);
         }
         catch { }
 
@@ -347,6 +358,11 @@ public class MarketFinanceService
         {
             specs.Crypto.Add(new FinanceItem("btc", "IconBitcoin", FinanceInstrumentCatalog.GetLabel("btc"), "$--", "%0,00", "Neutral"));
             specs.Crypto.Add(new FinanceItem("eth", "IconEthereum", FinanceInstrumentCatalog.GetLabel("eth"), "$--", "%0,00", "Neutral"));
+        }
+
+        if (!specs.Crypto.Exists(item => string.Equals(item.Key, "xno", StringComparison.OrdinalIgnoreCase)))
+        {
+            specs.Crypto.Add(new FinanceItem("xno", "IconNano", FinanceInstrumentCatalog.GetLabel("xno"), "$--", "%0,00", "Neutral"));
         }
     }
 

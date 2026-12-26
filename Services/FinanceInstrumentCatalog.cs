@@ -112,7 +112,8 @@ public static class FinanceInstrumentCatalog
         new("gram-platin", GroupGold, "IconGoldBar", "Gram Platin", "Gram Platinum"),
         new("gram-paladyum", GroupGold, "IconGoldBar", "Gram Paladyum", "Gram Palladium"),
         new("btc", GroupCrypto, "IconBitcoin", "Bitcoin (BTC)", "Bitcoin (BTC)"),
-        new("eth", GroupCrypto, "IconEthereum", "Ethereum (ETH)", "Ethereum (ETH)")
+        new("eth", GroupCrypto, "IconEthereum", "Ethereum (ETH)", "Ethereum (ETH)"),
+        new("xno", GroupCrypto, "IconNano", "Nano (XNO)", "Nano (XNO)")
     ];
 
     public static FinanceInstrumentDefinition? Find(string? key)
@@ -165,7 +166,8 @@ public static class FinanceInstrumentCatalog
         }
 
         if (string.Equals(key, "btc", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(key, "eth", StringComparison.OrdinalIgnoreCase))
+            string.Equals(key, "eth", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(key, "xno", StringComparison.OrdinalIgnoreCase))
         {
             return GroupCrypto;
         }
